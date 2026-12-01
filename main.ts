@@ -8,6 +8,12 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 const line =
   "On Solana, a dollar sent across the world costs less than a cent — and lands before the notification does.";
 
+// The gate accepts 1-200 characters, one line, not only whitespace:
+// refuse to write anything invalid rather than fail the gate.
+if (line.length < 1 || line.length > 200 || /\n/.test(line) || !/\S/.test(line)) {
+  throw new Error(`invalid entry line (${line.length} chars)`);
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", line, "utf8");
 chmodSync("/output/entry.txt", 0o644);
